@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email Marketing - Popups (demo)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Local palette copied from the app's light theme (globals.css); not Orca's tokens. */
+  .demo{
+    --m-bg:#ffffff;--m-fg:#0a0a0a;--m-primary:#171717;--m-primary-fg:#fafafa;
+    --m-muted:#f5f5f5;--m-muted-fg:#737373;--m-border:#e5e5e5;--m-input:#e6e6e6;--m-ring:#a1a1a1;
+    --m-destructive:#e40014;--m-lime:#bef264;--m-lime-fg:#1a2e05;
+    position:relative;padding:20px 28px 40px;min-height:100vh;
+  }
+  body{margin:0;font-family:'Geist','Geist Variable',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#0a0a0a;background:#fafafa;font-size:14px;line-height:1.45}
+  .app{display:flex;min-height:100vh}
+  .side{width:250px;flex:none;background:#fafafa;border-right:1px solid #e5e5e5;padding:14px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+  .side *{box-sizing:border-box}
+  .side svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .brand{display:flex;align-items:center;gap:8px;padding:6px 8px 14px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+  .brand i{width:22px;height:22px;border-radius:6px;background:#171717;display:inline-block}
+  .scope{display:flex;align-items:center;gap:8px;padding:6px 8px;font-weight:500;margin-bottom:10px}
+  .scope b{width:16px;height:16px;border-radius:50%;background:#a3a3a3;display:inline-block}
+  .grp{font-size:12px;color:#737373;padding:16px 8px 6px}
+  .nav{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:inherit;color:#171717;text-align:left;cursor:pointer}
+  .nav:hover{background:#efefef}
+  .nav.on{background:#ececec;font-weight:500}
+  .nav .ch{margin-left:auto;color:#737373;width:14px;height:14px}
+  .who{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #e5e5e5}
+  .who i{width:32px;height:32px;border-radius:50%;background:#e5e5e5;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600}
+  .who small{display:block;color:#737373;font-size:12px}
+  .main{flex:1;min-width:0;background:#fff;border-left:0}
+  .side-toggle{display:none}
+  @media(max-width:860px){.side{display:none}.demo{padding:16px}}
+  .demo *{box-sizing:border-box}
+  .pane{display:none}.pane.on{display:block}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+  .stat{border:1px solid var(--m-border);border-radius:10px;padding:14px 16px}
+  .stat small{display:block;color:var(--m-muted-fg);font-size:12px}
+  .stat b{display:block;font-size:22px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+  .card{border:1px solid var(--m-border);border-radius:10px;padding:18px 20px;max-width:560px}
+  .card .lbl{margin-top:12px}
+  .bars{display:flex;align-items:center;gap:8px}
+  .bars i{display:block;height:8px;border-radius:4px;background:var(--m-primary)}
+  .demo button{font:inherit;color:inherit;cursor:pointer}
+  .demo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* Existing Email Marketing chrome, unchanged */
+  .tabs{display:inline-flex;gap:2px;background:var(--m-muted);padding:3px;border-radius:10px}
+    .tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:13px;color:var(--m-muted-fg);font-weight:500}
+  .tab.on{background:var(--m-bg);color:var(--m-fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .tabrow{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;align-items:flex-start}
+
+  /* Page header, like PageHeader */
+  .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ph h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .note{margin:6px 0 18px;font-size:12px;color:var(--m-muted-fg)}
+
+  /* Buttons, like Button */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid transparent;font-size:14px;font-weight:500;white-space:nowrap;background:var(--m-bg)}
+  .btn.primary{background:var(--m-primary);color:var(--m-primary-fg)}
+  .btn.primary:hover{background:#2b2b2b}
+  .btn.outline{border-color:var(--m-input);background:var(--m-bg)}
+  .btn.outline:hover{background:var(--m-muted)}
+  .btn.ghost{background:transparent}
+  .btn.ghost:hover{background:var(--m-muted)}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn.icon{width:32px;padding:0}
+  .btn.destructive{background:var(--m-destructive);color:#fff}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(161,161,161,.4);border-color:var(--m-ring)}
+
+  /* Search + Filters (kept from the current page) */
+  .bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .field{position:relative;flex:1;min-width:200px;max-width:340px}
+  .field svg{position:absolute;left:10px;top:8px;color:var(--m-muted-fg)}
+  .input{width:100%;height:32px;border:1px solid var(--m-input);border-radius:8px;padding:0 10px 0 32px;font:inherit;background:var(--m-bg);outline:none}
+  .input:focus{border-color:var(--m-ring);box-shadow:0 0 0 3px rgba(161,161,161,.3)}
+  .input.plain{padding:0 10px}
+
+  /* Table, like DataTable */
+  .tw{border:1px solid var(--m-border);border-radius:10px;overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  th{height:40px;padding:0 12px;text-align:left;font-size:13px;font-weight:600;color:var(--m-fg);border-bottom:1px solid var(--m-border);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--m-border);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(245,245,245,.6)}
+  .r{text-align:right}
+  .muted{color:var(--m-muted-fg)}
+  .sm-t{font-size:12px}
+  .name{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:500}
+  .sub{display:block;font-size:12px;color:var(--m-muted-fg);margin-top:2px}
+
+  /* Badges: one lime tone for Default, Auto and Live */
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:500;white-space:nowrap}
+  .badge.lime{background:var(--m-lime);color:var(--m-lime-fg)}
+  .badge.neutral{background:var(--m-muted);color:rgba(10,10,10,.7)}
+  .badge svg{width:12px;height:12px}
+  .ver{margin-left:8px;font-size:12px;color:var(--m-muted-fg)}
+
+  /* Pagination, like DataTablePagination */
+  .pg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 0;flex-wrap:wrap}
+  .pg .res{font-size:13px;color:var(--m-muted-fg);display:flex;align-items:center;gap:8px}
+  .sel{height:32px;border:1px solid var(--m-input);border-radius:8px;padding:0 8px;font:inherit;background:var(--m-bg)}
+  .pn{display:flex;gap:4px;align-items:center}
+  .pn .cur{width:32px;height:32px;border-radius:8px;background:var(--m-muted);display:grid;place-items:center;font-weight:500}
+
+  /* Menus and dialogs */
+  .menu{position:absolute;z-index:30;min-width:190px;background:var(--m-bg);border:1px solid var(--m-border);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:7px 10px;border-radius:6px;text-align:left;font-size:14px}
+  .mi:hover{background:var(--m-muted)}
+  .mi.del{color:var(--m-destructive)}
+  .mi.del:hover{background:rgba(228,0,20,.08)}
+  .veil{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100;overflow:auto}
+  .veil.open{display:flex}
+  .dlg{background:var(--m-bg);border-radius:12px;width:100%;max-width:640px;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+  .dlg.sm{max-width:420px}
+  .dh{padding:18px 24px 10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+  .dh .x{margin-left:auto;border:0;background:transparent;border-radius:6px;padding:4px;color:var(--m-muted-fg)}
+  .db{padding:8px 24px 14px}
+  .df{padding:12px 24px 20px;display:flex;justify-content:flex-end;gap:8px}
+  .list{max-height:260px;overflow:auto;border:1px solid var(--m-border);border-radius:8px;margin-top:10px}
+  .row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid var(--m-border);width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:var(--m-muted)}
+  .cb{width:16px;height:16px;border:1px solid var(--m-input);border-radius:4px;display:grid;place-items:center;flex:none}
+  .cb.on{background:var(--m-primary);border-color:var(--m-primary);color:var(--m-primary-fg)}
+  .cb svg{width:12px;height:12px}
+  .logo{width:36px;height:36px;border:1px solid var(--m-border);border-radius:6px;background:var(--m-muted);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--m-muted-fg);flex:none}
+  .ctl{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 0;font-size:12px;font-weight:500;color:var(--m-muted-fg)}
+  .ctl .l{display:flex;align-items:center;gap:16px}
+  .ctl label{display:flex;align-items:center;gap:8px}
+  .box{display:flex;align-items:center;gap:8px;border:1px solid var(--m-border);border-radius:8px;padding:10px 12px;margin-top:12px;font-weight:500}
+  .box .grow{flex:1;display:flex;align-items:center;gap:4px}
+  .sw{width:32px;height:18px;border-radius:999px;background:var(--m-input);border:0;position:relative;padding:0;flex:none;transition:background .15s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .sw.on{background:var(--m-primary)}
+  .sw.on::after{transform:translateX(14px)}
+  .tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .tp{border:1px solid var(--m-input);border-radius:10px;padding:12px;text-align:left;background:var(--m-bg);font-size:13px;font-weight:500}
+  .tp.on{border-color:var(--m-primary);box-shadow:0 0 0 1px var(--m-primary)}
+  .tp small{display:block;color:var(--m-muted-fg);font-weight:400;margin-top:2px}
+  .lbl{font-size:13px;font-weight:500;margin:8px 0 6px;display:block}
+  .tip{position:absolute;z-index:60;max-width:260px;background:var(--m-bg);border:1px solid var(--m-border);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);pointer-events:none;display:none}
+  .info{display:inline-grid;place-items:center;width:20px;height:20px;border:0;background:transparent;color:var(--m-muted-fg);border-radius:50%;padding:0}
+  .info:hover{color:var(--m-fg)}
+  .info svg{width:14px;height:14px}
+  .empty{padding:40px;text-align:center;color:var(--m-muted-fg)}
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--m-primary);color:var(--m-primary-fg);padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;z-index:120;pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body style="margin:0">
+<div class="app"><aside class="side">
+  <div class="brand"><i></i>shopdy</div>
+  <div class="scope"><b></b>All stores</div>
+  <button class="nav" data-fake="Dashboard"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Dashboard<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Analytics"><svg viewBox="0 0 24 24"><path d="M5 21v-6M12 21V3M19 21V9"/></svg>Analytics</button><button class="nav" data-fake="Orders"><svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>Orders<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Products"><svg viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>Products<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Online Stores"><svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>Online Stores<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Discounts"><svg viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Discounts</button><button class="nav" data-fake="Media"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>Media</button><button class="nav" data-fake="Workspace"><svg viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>Workspace</button><button class="nav" data-fake="Settings"><svg viewBox="0 0 24 24"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></svg>Settings<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div class="grp">Marketing</div>
+  <button class="nav" data-fake="Ads Manager"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Ads Manager</button><button class="nav" data-fake="Creatives"><svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/></svg>Creatives<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav on" data-fake="Email Marketing"><svg viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email Marketing</button><button class="nav" data-fake="Customer"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customer</button>
+  <div class="grp">System Manager</div>
+  <button class="nav" data-fake="System Settings"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>System Settings<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Payment Gateway"><svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>Payment Gateway<svg class="ch" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="nav" data-fake="Tickets"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>Tickets</button>
+  <div class="who"><i>DU</i><span>Demo User<small>Super Admin</small></span></div>
+</aside><main class="main">
+<div class="demo" id="demo">
+
+  <!-- Existing Email Marketing tabs, unchanged -->
+  <div class="tabrow">
+    <div class="tabs" id="topTabs"><button class="tab" data-top="klaviyo">Klaviyo Email</button><button class="tab on" data-top="popup">Email Popup</button><button class="tab" data-top="profile">Profile</button></div>
+    <div class="tabs" id="subTabs"><button class="tab" data-sub="analytics">Analytics</button><button class="tab on" data-sub="popups" id="tabPopups">Popups (6)</button></div>
+  </div>
+
+  <!-- Body, redrawn like /admin/checkout-layouts -->
+  <section class="pane on" id="pane-popups">
+  <div class="ph">
+    <h1>Popups</h1>
+    <button class="btn primary" id="create"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Create popup</button>
+  </div>
+  <p class="note">Popups are shown to visitors of the stores they are given to. A store shows one popup set by an admin.</p>
+
+  <div class="bar">
+    <div class="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="q" placeholder="Search popups..."></div>
+    <button class="btn outline" id="filterBtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Filters</button>
+    <select class="sel" id="statusFilter" style="display:none"><option value="">All statuses</option><option>Live</option><option>Draft</option></select>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>Popup name</th><th style="width:130px">Trigger</th><th style="width:150px">Status</th>
+        <th style="width:110px">Stores</th><th style="width:150px">Updated</th><th class="r" style="width:90px">Actions</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="pg">
+    <div class="res"><span id="res">Results: 1 - 6 of 6</span>
+      <select class="sel"><option>10</option><option>25</option><option>50</option></select></div>
+    <div class="pn"><button class="btn outline icon" disabled style="opacity:.5"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="cur">1</span><button class="btn outline icon" disabled style="opacity:.5"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+  </div>
+
+</section>
+
+  <section class="pane" id="pane-analytics">
+    <div class="ph"><h1>Analytics</h1></div>
+    <p class="note">How popups perform across your stores. Sample numbers.</p>
+    <div class="stats">
+      <div class="stat"><small>Views</small><b>48,210</b></div>
+      <div class="stat"><small>Sign ups</small><b>3,184</b></div>
+      <div class="stat"><small>Conversion rate</small><b>6.6%</b></div>
+      <div class="stat"><small>Revenue from codes</small><b>$12,940</b></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Popup name</th><th style="width:110px">Views</th><th style="width:110px">Sign ups</th><th style="width:240px">Conversion</th></tr></thead><tbody>
+      <tr><td>Default popup</td><td class="muted">21,430</td><td class="muted">1,602</td><td><span class="bars"><i style="width:75px"></i>7.5%</span></td></tr>
+      <tr><td>Bra welcome 10%</td><td class="muted">14,008</td><td class="muted">1,021</td><td><span class="bars"><i style="width:73px"></i>7.3%</span></td></tr>
+      <tr><td>Exit offer</td><td class="muted">7,115</td><td class="muted">344</td><td><span class="bars"><i style="width:48px"></i>4.8%</span></td></tr>
+      <tr><td>Newsletter signup</td><td class="muted">5,657</td><td class="muted">217</td><td><span class="bars"><i style="width:38px"></i>3.8%</span></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="pane" id="pane-klaviyo">
+    <div class="ph"><h1>Klaviyo Email</h1><button class="btn primary" data-fake="Connect list"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Connect list</button></div>
+    <p class="note">Sign ups from popups are sent to the Klaviyo lists below.</p>
+    <div class="stats">
+      <div class="stat"><small>Subscribers</small><b>18,402</b></div>
+      <div class="stat"><small>Emails sent (30 days)</small><b>96,730</b></div>
+      <div class="stat"><small>Open rate</small><b>41.2%</b></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>List</th><th style="width:150px">Status</th><th style="width:120px">Members</th><th style="width:150px">Updated</th></tr></thead><tbody>
+      <tr><td>Newsletter</td><td><span class="badge lime">Connected</span></td><td class="muted">12,044</td><td class="muted sm-t">2 hours ago</td></tr>
+      <tr><td>Welcome series</td><td><span class="badge lime">Connected</span></td><td class="muted">5,310</td><td class="muted sm-t">yesterday</td></tr>
+      <tr><td>Back in stock</td><td><span class="badge neutral">Paused</span></td><td class="muted">1,048</td><td class="muted sm-t">6 days ago</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="pane" id="pane-profile">
+    <div class="ph"><h1>Profile</h1></div>
+    <p class="note">The sender shown on emails sent from popup sign ups.</p>
+    <div class="card">
+      <span class="lbl" style="margin-top:0">Sender name</span><input class="input plain" value="Example Store">
+      <span class="lbl">From email</span><input class="input plain" value="hello@example.com">
+      <span class="lbl">Reply-to</span><input class="input plain" value="support@example.com">
+      <div style="margin-top:16px"><button class="btn primary" data-fake="Profile saved">Save</button></div>
+    </div>
+  </section>
+
+  <!-- Row menu -->
+  <div class="menu" id="menu" style="display:none"></div>
+  <div class="tip" id="tip"></div>
+
+  <!-- Create popup -->
+  <div class="veil" id="vCreate"><div class="dlg">
+    <div class="dh">Create an Email Popup<button class="x" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <span class="lbl">Start from</span>
+      <div class="tpl" id="tpl">
+        <button class="tp on">Blank<small>Empty popup</small></button>
+        <button class="tp">Welcome offer<small>Discount for new visitors</small></button>
+        <button class="tp">Store welcome<small>Shows each store's own branding</small></button>
+      </div>
+      <span class="lbl" style="margin-top:14px">Name</span>
+      <input class="input plain" id="newName" placeholder="e.g. Spring sale">
+    </div>
+    <div class="df"><button class="btn outline" data-close>Cancel</button><button class="btn primary" id="doCreate">Create popup</button></div>
+  </div></div>
+
+  <!-- Stores -->
+  <div class="veil" id="vStores"><div class="dlg">
+    <div class="dh"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>Stores<button class="x" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <div class="field" style="max-width:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" placeholder="Search stores..." id="sq"></div>
+      <div class="ctl"><div class="l">
+        <label><span class="cb" id="all"></span>Select all</label>
+        <label><button class="sw on" id="auto"></button>Auto<button class="info" data-tip="New stores show this popup. Only one popup can be Auto; turning it on here turns it off on the other one."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></label></div>
+        <span id="cnt">0 stores selected</span></div>
+      <div class="list" id="sl"></div>
+      <div class="box"><span class="grow">Fill in store info<button class="info" data-tip="Each store shows its own name, logo and colours. Turns on by itself when 2 or more stores are picked; you can turn it off."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></span><button class="sw on" id="fill"></button></div>
+    </div>
+    <div class="df"><button class="btn outline" data-close>Cancel</button><button class="btn primary" id="saveStores">Save</button></div>
+  </div></div>
+
+  <!-- Delete -->
+  <div class="veil" id="vDel" style="align-items:center"><div class="dlg sm">
+    <div class="dh">Delete this popup?</div>
+    <div class="db muted" id="delTxt"></div>
+    <div class="df"><button class="btn outline" data-close>Cancel</button><button class="btn destructive" id="doDel">Delete</button></div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+</main></div>
+
+<script>
+(function(){
+  var I={
+    store:'<svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>',
+    more:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+    edit:'<svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
+    eye:'<svg viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>',
+    copy:'<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>',
+    check:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'
+  };
+  var stores=[
+    ['Amberly','amberly.example.com','AM'],['Brightside','brightside.example.com','BR'],['Cedar & Co','cedar.example.com','CC'],
+    ['Daylight','daylight.example.com','DA'],['Evergreen','evergreen.example.com','EV'],['Fernhill','fernhill.example.com','FE'],
+    ['Guide creator','guide.example.com','GC'],['Harbor','harbor.example.com','HA']
+  ];
+  var popups=[
+    {id:1,name:'Default popup',def:true,auto:true,status:'Live',v:3,trigger:'5s delay',upd:'39 minutes ago',pages:'All pages',stores:[0,1,2]},
+    {id:2,name:'Bra welcome 10%',status:'Live',v:2,trigger:'5s delay',upd:'3 hours ago',pages:'All pages',stores:[3,4]},
+    {id:3,name:'Exit offer',status:'Draft',v:1,trigger:'Exit intent',upd:'about 16 hours ago',pages:'Product pages',stores:[5]},
+    {id:4,name:'Free shipping reminder',status:'Draft',v:4,trigger:'Scroll 40%',upd:'9 days ago',pages:'All pages',stores:[]},
+    {id:5,name:'Back in stock',status:'Draft',v:1,trigger:'5s delay',upd:'12 days ago',pages:'Product pages',stores:[6]},
+    {id:6,name:'Newsletter signup',status:'Draft',v:1,trigger:'Scroll 40%',upd:'12 days ago',pages:'All pages',stores:[7]}
+  ];
+  var $=function(s){return document.querySelector(s)}, demo=$('#demo');
+  var cur=null, draft=null;
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},2200)}
+
+  function render(){
+    var q=$('#q').value.trim().toLowerCase(), sf=$('#statusFilter').value;
+    var list=popups.filter(function(p){return (!q||p.name.toLowerCase().indexOf(q)>-1)&&(!sf||p.status===sf)});
+    $('#tabPopups').textContent='Popups ('+popups.length+')';
+    $('#res').textContent='Results: '+(list.length?'1 - '+list.length:'0')+' of '+list.length;
+    $('#rows').innerHTML=list.length?list.map(function(p){
+      var n=p.stores.length;
+      return '<tr>'+
+        '<td><span class="name">'+esc(p.name)+
+          (p.def?'<span class="badge lime">'+I.star+'Default</span>':'')+
+          (p.auto?'<span class="badge lime">Auto</span>':'')+'</span>'+
+          '<span class="sub">'+(n?n+' store'+(n===1?'':'s'):'Every store')+' · '+p.pages+'</span></td>'+
+        '<td class="muted sm-t">'+p.trigger+'</td>'+
+        '<td>'+(p.status==='Live'?'<span class="badge lime">Live</span>':'<span class="badge neutral">Draft</span>')+'<span class="ver">v'+p.v+'</span></td>'+
+        '<td><button class="btn ghost sm" data-stores="'+p.id+'" data-tip="Choose the stores that show this popup" style="padding:0 8px">'+I.store+n+'</button></td>'+
+        '<td class="muted sm-t">'+p.upd+'</td>'+
+        '<td class="r"><button class="btn outline sm icon" style="width:32px;padding:0" aria-label="More for '+esc(p.name)+'" data-more="'+p.id+'">'+I.more+'</button></td>'+
+      '</tr>';
+    }).join(''):'<tr><td colspan="6" class="empty">No popups found.</td></tr>';
+  }
+
+  function closeAll(){document.querySelectorAll('.veil').forEach(function(v){v.classList.remove('open')});hideMenu()}
+  function open(id){hideMenu();$(id).classList.add('open')}
+  function hideMenu(){$('#menu').style.display='none'}
+  function find(id){return popups.filter(function(p){return p.id==id})[0]}
+
+  function showMenu(btn,p){
+    var m=$('#menu'),r=btn.getBoundingClientRect(),d=demo.getBoundingClientRect();
+    m.innerHTML=
+      '<button class="mi" data-act="edit">'+I.edit+'Edit</button>'+
+      '<button class="mi" data-act="preview">'+I.eye+'Preview</button>'+
+      '<button class="mi" data-act="stores">'+I.store+'Stores</button>'+
+      '<button class="mi" data-act="dup">'+I.copy+'Duplicate</button>'+
+      (p.def?'':'<button class="mi del" data-act="del">'+I.trash+'Delete</button>');
+    m.style.display='block';
+    m.style.top=(r.bottom-d.top+4)+'px';
+    m.style.left=Math.max(8,r.right-d.left-190)+'px';
+    m.dataset.id=p.id;
+  }
+
+  function openStores(p){
+    cur=p;draft={sel:p.stores.slice(),auto:!!p.auto,fill:true,touched:false};
+    $('#sq').value='';drawStores();open('#vStores');
+  }
+  function drawStores(){
+    var q=$('#sq').value.trim().toLowerCase();
+    var shown=stores.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !q||x.s[0].toLowerCase().indexOf(q)>-1||x.s[1].indexOf(q)>-1});
+    $('#sl').innerHTML=shown.length?shown.map(function(x){
+      var on=draft.sel.indexOf(x.i)>-1;
+      var other=popups.filter(function(p){return p!==cur&&p.stores.indexOf(x.i)>-1})[0];
+      return '<button class="row" data-s="'+x.i+'"><span class="cb'+(on?' on':'')+'">'+(on?I.check:'')+'</span><span class="logo">'+x.s[2]+'</span>'+
+        '<span style="min-width:0;flex:1"><span style="display:block;font-weight:500">'+esc(x.s[0])+'</span><span class="muted sm-t">'+x.s[1]+(!on&&other?' · on '+esc(other.name):'')+'</span></span></button>';
+    }).join(''):'<div class="empty">No stores found.</div>';
+    var n=draft.sel.length;
+    $('#cnt').textContent=n+' store'+(n===1?'':'s')+' selected';
+    var allOn=shown.length&&shown.every(function(x){return draft.sel.indexOf(x.i)>-1});
+    $('#all').className='cb'+(allOn?' on':'');$('#all').innerHTML=allOn?I.check:'';
+    $('#auto').className='sw'+(draft.auto?' on':'');$('#fill').className='sw'+(draft.fill?' on':'');
+  }
+  function pick(){if(!draft.touched)draft.fill=draft.sel.length>=2}
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var more=t.closest('[data-more]');
+    if(more){e.stopPropagation();var m=$('#menu');if(m.style.display==='block'&&m.dataset.id==more.dataset.more){hideMenu();return}showMenu(more,find(more.dataset.more));return}
+    var act=t.closest('[data-act]');
+    if(act){var p=find($('#menu').dataset.id);hideMenu();
+      if(act.dataset.act==='stores')openStores(p);
+      else if(act.dataset.act==='del'){cur=p;$('#delTxt').textContent=p.name+' will be removed. No store shows it any more.';open('#vDel')}
+      else if(act.dataset.act==='dup'){popups.push({id:Date.now(),name:p.name+' copy',status:'Draft',v:1,trigger:p.trigger,upd:'just now',pages:p.pages,stores:[]});render();toast('Popup duplicated')}
+      else toast((act.dataset.act==='edit'?'Opens the editor':'Opens the preview')+' (demo)');
+      return}
+    var fk=t.closest('[data-fake]');if(fk){toast(fk.classList.contains('nav')?'Demo: only Email Marketing is shown':fk.dataset.fake+' (demo)');return}
+    var tt=t.closest('[data-top]');if(tt){setTop(tt.dataset.top);return}
+    var sb=t.closest('[data-sub]');if(sb){setSub(sb.dataset.sub);return}
+    var st=t.closest('[data-stores]');if(st){openStores(find(st.dataset.stores));return}
+    if(t.closest('[data-close]')){closeAll();return}
+    if(t.classList&&t.classList.contains('veil')){closeAll();return}
+    var row=t.closest('[data-s]');if(row){var i=+row.dataset.s,k=draft.sel.indexOf(i);if(k>-1)draft.sel.splice(k,1);else draft.sel.push(i);pick();drawStores();return}
+    if(t.closest('#all')){var q=$('#sq').value.trim().toLowerCase();var ids=stores.map(function(s,i){return i}).filter(function(i){return !q||stores[i][0].toLowerCase().indexOf(q)>-1||stores[i][1].indexOf(q)>-1});
+      var every=ids.every(function(i){return draft.sel.indexOf(i)>-1});
+      ids.forEach(function(i){var k=draft.sel.indexOf(i);if(every&&k>-1)draft.sel.splice(k,1);if(!every&&k<0)draft.sel.push(i)});pick();drawStores();return}
+    if(t.closest('#auto')){draft.auto=!draft.auto;drawStores();return}
+    if(t.closest('#fill')){draft.fill=!draft.fill;draft.touched=true;drawStores();return}
+    if(t.closest('#saveStores')){
+      if(draft.auto)popups.forEach(function(p){p.auto=false});cur.auto=draft.auto;
+      popups.forEach(function(p){if(p!==cur)p.stores=p.stores.filter(function(i){return draft.sel.indexOf(i)<0})});
+      cur.stores=draft.sel.slice();closeAll();render();toast('Stores saved for '+cur.name);return}
+    if(t.closest('#doDel')){popups=popups.filter(function(p){return p!==cur});closeAll();render();toast('Popup deleted');return}
+    if(t.closest('#create')){$('#newName').value='';open('#vCreate');return}
+    var tp=t.closest('.tp');if(tp){document.querySelectorAll('.tp').forEach(function(x){x.classList.remove('on')});tp.classList.add('on');return}
+    if(t.closest('#doCreate')){var nm=$('#newName').value.trim()||'Untitled popup';popups.unshift({id:Date.now(),name:nm,status:'Draft',v:1,trigger:'5s delay',upd:'just now',pages:'All pages',stores:[]});closeAll();render();toast('Popup created');return}
+    if(t.closest('#filterBtn')){var s=$('#statusFilter');s.style.display=s.style.display==='none'?'':'none';return}
+    if(!t.closest('#menu'))hideMenu();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+  $('#q').addEventListener('input',render);
+  $('#statusFilter').addEventListener('change',render);
+  $('#sq').addEventListener('input',drawStores);
+
+  /* Hover tooltips */
+  var tip=$('#tip');
+  document.addEventListener('mouseover',function(e){
+    var el=e.target.closest('[data-tip]');
+    if(!el){tip.style.display='none';return}
+    tip.textContent=el.dataset.tip;tip.style.display='block';
+    var r=el.getBoundingClientRect(),d=demo.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(r.left-d.left,d.width-276))+'px';
+    tip.style.top=(r.bottom-d.top+6)+'px';
+  });
+  var curTop='popup',curSub='popups';
+  function paint(){
+    var key=curTop==='popup'?curSub:curTop;
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='pane-'+key)});
+    document.querySelectorAll('[data-top]').forEach(function(b){b.classList.toggle('on',b.dataset.top===curTop)});
+    document.querySelectorAll('[data-sub]').forEach(function(b){b.classList.toggle('on',b.dataset.sub===curSub)});
+    $('#subTabs').style.display=curTop==='popup'?'':'none';hideMenu();
+    if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+  }
+  function setTop(t){curTop=t;paint()}
+  function setSub(s){curTop='popup';curSub=s;paint()}
+  var hh=location.hash.slice(1);
+  if(hh==='klaviyo'||hh==='profile')curTop=hh;else if(hh==='analytics')curSub='analytics';
+  paint();
+  render();
+})();
+</script>
+</body>
+</html>
